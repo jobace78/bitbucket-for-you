@@ -63,8 +63,8 @@ mise run test
 
 Without it, run `python3 -m http.server --bind 127.0.0.1` and `node --test`, with Node.js 26.
 
-`index.html`, `index.js` and `index.css` are the page. `src/` has everything that does not need a browser, with its tests in
-`tests/`. To add a language, copy a block of `src/texts.js` and translate it.
+`index.html`, `page.js` and `index.css` are the page; `index.js` only loads it. `src/` has everything that does not need a
+browser, with its tests in `tests/`. To add a language, copy a block of `src/texts.js` and translate it.
 
 ## License
 
