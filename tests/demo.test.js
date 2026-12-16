@@ -14,7 +14,7 @@ test('the demo shows every case of the board', () => {
 
   assert.deepEqual(board.map((column) => [column.id, column.count]), [['review', 2], ['ongoing', 10], ['again', 8], ['merge', 4]]);
   assert.equal(board[1].asleep.length, 3);
-  assert.ok(cards.some((card) => card.overdue && !card.asleep));
+  assert.ok(cards.some((card) => card.age === 'overdue' && !card.asleep));
   assert.deepEqual(cards.filter((card) => card.own).map((card) => card.column).sort(), ['merge', 'ongoing']);
   for (const text of [
     'Aprobado por', 'Esperando a que', 'Esperando cambios del autor', 'Esperando la primera revisión',

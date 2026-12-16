@@ -1,7 +1,8 @@
 // Whose turn it is. No network and no page access: plain pull requests in, a board out.
 
-import { COLUMN, EVENT, REVIEWER_STATE, STATUS } from './kinds.js';
+import { AGE, COLUMN, EVENT, REVIEWER_STATE, STATUS } from './kinds.js';
 
+const AGING_DAYS = 1;
 const ANSWERS = new Set([EVENT.COMMENT, EVENT.REPLY]);
 const ASLEEP_DAYS = 30;
 const CHIP_ORDER = [STATUS.CHANGES, STATUS.APPROVED, STATUS.COMMENTED, STATUS.NONE];
@@ -10,7 +11,7 @@ const DAYS_PER_MONTH = 30;
 const DAY_MILLIS = 86_400_000;
 const HOUR_MILLIS = 3_600_000;
 const MINUTE_MILLIS = 60_000;
-const MONTHS_FROM_DAYS = 60;
+const MONTHS_PER_YEAR = 12;
 const OVERDUE_DAYS = 7;
 
 /** The four columns with their cards. Cards that nobody has moved for a long time go apart, in asleep. */
@@ -45,16 +46,16 @@ export function cardOf(pullRequest, userId, { now, texts }) {
   const waiting = now.getTime() - Date.parse(since);
 
   return {
+    age: ageOf(waiting),
     asleep: waiting > ASLEEP_DAYS * DAY_MILLIS,
     chips: chipsOf(reviews, userId),
     column: turn.column,
     label,
-    overdue: waiting >= OVERDUE_DAYS * DAY_MILLIS,
     own,
     pullRequest,
     since,
     state,
-    waiting: waitingText(since, { now, texts }),
+    waiting: waitingText(since, now),
     waitsForUser: mine !== null,
   };
 }
@@ -67,22 +68,31 @@ export function initialsOf(name) {
   return ends.map((word) => [...word][0].toUpperCase()).join('') || '?';
 }
 
-/** "15 h", "1 day", "12 days", "2 months". */
-export function waitingText(since, { now, texts }) {
+/** "15 h", "12 d", "1 y 1 m 10 d": months of 30 days, and parts at zero are left out. */
+export function waitingText(since, now) {
   const elapsed = Math.max(0, now.getTime() - Date.parse(since));
   const days = Math.floor(elapsed / DAY_MILLIS);
+  const months = Math.floor(days / DAYS_PER_MONTH);
 
   if (elapsed < HOUR_MILLIS) {
-    return texts.minutes(Math.floor(elapsed / MINUTE_MILLIS));
+    return `${Math.floor(elapsed / MINUTE_MILLIS)} min`;
   }
   if (elapsed < DAY_MILLIS) {
-    return texts.hours(Math.floor(elapsed / HOUR_MILLIS));
-  }
-  if (days < MONTHS_FROM_DAYS) {
-    return texts.days(days);
+    return `${Math.floor(elapsed / HOUR_MILLIS)} h`;
   }
 
-  return texts.months(Math.floor(days / DAYS_PER_MONTH));
+  return [[Math.floor(months / MONTHS_PER_YEAR), 'y'], [months % MONTHS_PER_YEAR, 'm'], [days % DAYS_PER_MONTH, 'd']]
+    .filter(([count]) => count > 0)
+    .map(([count, unit]) => `${count} ${unit}`)
+    .join(' ');
+}
+
+function ageOf(waitingMillis) {
+  if (waitingMillis >= OVERDUE_DAYS * DAY_MILLIS) {
+    return AGE.OVERDUE;
+  }
+
+  return waitingMillis >= AGING_DAYS * DAY_MILLIS ? AGE.AGING : AGE.RECENT;
 }
 
 function chipsOf(reviews, userId) {

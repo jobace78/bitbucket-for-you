@@ -255,6 +255,11 @@ h1 {
   white-space: nowrap;
 }
 
+.card time.aging {
+  color: var(--changes);
+  font-weight: 600;
+}
+
 .card time.overdue {
   color: var(--danger);
   font-weight: 600;

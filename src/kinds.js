@@ -1,5 +1,8 @@
 // The closed sets that the modules share.
 
+/** How long a card has waited. Also the names of the CSS classes of its time. */
+export const AGE = Object.freeze({ AGING: 'aging', OVERDUE: 'overdue', RECENT: 'recent' });
+
 export const COLUMN = Object.freeze({ AGAIN: 'again', MERGE: 'merge', ONGOING: 'ongoing', REVIEW: 'review' });
 
 export const EVENT = Object.freeze({

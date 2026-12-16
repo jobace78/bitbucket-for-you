@@ -35,7 +35,6 @@ test('the language is the first one of the browser that exists, or English', () 
 test('plurals', () => {
   const { en, es } = TEXTS;
 
-  assert.deepEqual([en.days(1), en.days(2), es.days(1), es.days(2)], ['1 day', '2 days', '1 día', '2 días']);
   assert.equal(en.replied('Ana', 1), 'Ana replied to your comment');
   assert.equal(en.replied('Ana', 3), 'Ana replied to your 3 comments');
   assert.equal(en.reviewAgain(['Ana', 'Ben']), 'Waiting for Ana and Ben to review it again');

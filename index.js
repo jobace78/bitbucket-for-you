@@ -40,7 +40,7 @@ function cardElement(card) {
   const { author, id, repository, title, url } = card.pullRequest;
   const link = element('a', { href: url, rel: 'noopener noreferrer', target: '_blank', textContent: `${repository} #${id}` });
   const who = card.own ? element('span', { className: 'own', textContent: TEXTS.yours }) : author.name;
-  const since = element('time', { className: card.overdue ? 'overdue' : '', dateTime: card.since, textContent: card.waiting });
+  const since = element('time', { className: card.age, dateTime: card.since, textContent: card.waiting });
   const turn = card.label ? [element('span', { className: 'turn', textContent: TEXTS.yourTurn })] : [];
 
   return element('article', { className: card.waitsForUser ? 'card waits-for-user' : 'card' }, [

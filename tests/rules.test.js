@@ -179,9 +179,10 @@ test('chips: the user first, then by what each reviewer did', () => {
   ]);
 });
 
-test('overdue from 7 days', () => {
-  assert.equal(cardOf(pullRequest({ createdHoursAgo: 167 }), ME.id, OPTIONS).overdue, false);
-  assert.equal(cardOf(pullRequest({ createdHoursAgo: 168 }), ME.id, OPTIONS).overdue, true);
+test('recent below 1 day, aging from 1 day and overdue from 7', () => {
+  const ages = [23, 24, 167, 168].map((createdHoursAgo) => cardOf(pullRequest({ createdHoursAgo }), ME.id, OPTIONS).age);
+
+  assert.deepEqual(ages, ['recent', 'aging', 'aging', 'overdue']);
 });
 
 test('asleep after 30 days, in every column and also when it waits for the user', () => {
@@ -212,9 +213,12 @@ test('board: four columns, sorted by waiting time, asleep apart but counted', ()
 });
 
 test('waiting time', () => {
-  const texts = [0, 59 / 60, 1, 23.9, 24, 48, 59 * 24, 60 * 24].map((hours) => waitingText(timeAt(hours), OPTIONS));
+  const hours = [0, 59 / 60, 1, 23.9, 24, 29 * 24, 30 * 24, 61 * 24, 360 * 24, 370 * 24, 400 * 24];
+  const texts = hours.map((count) => waitingText(timeAt(count), NOW));
 
-  assert.deepEqual(texts, ['0 min', '59 min', '1 h', '23 h', '1 día', '2 días', '59 días', '2 meses']);
+  assert.deepEqual(texts, [
+    '0 min', '59 min', '1 h', '23 h', '1 d', '29 d', '1 m', '2 m 1 d', '1 y', '1 y 10 d', '1 y 1 m 10 d',
+  ]);
 });
 
 test('initials: first and last word', () => {
