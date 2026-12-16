@@ -81,11 +81,12 @@ body:has(#login:not([hidden])) :is(header, #message) {
   margin-bottom: 24px;
 }
 
+/* The search box is as wide as the two columns in the middle of the board */
 header {
   align-items: center;
-  display: flex;
+  display: grid;
   gap: 14px;
-  justify-content: space-between;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, calc(50% - 6px)) minmax(max-content, 1fr);
   margin-bottom: 14px;
 }
 
@@ -93,6 +94,16 @@ h1 {
   font-family: Nunito, ui-sans-serif, -apple-system, sans-serif;
   font-size: 24px;
   font-weight: 700;
+}
+
+#search {
+  background: var(--surface);
+  border: 1px solid var(--text-subtlest);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  padding: 5px 8px;
+  width: 100%;
 }
 
 #sort {
@@ -103,6 +114,7 @@ h1 {
   cursor: pointer;
   font: inherit;
   font-weight: 500;
+  justify-self: end;
   padding: 6px 12px;
 }
 
@@ -347,6 +359,15 @@ h1 {
 @media (max-width: 620px) {
   #board {
     grid-template-columns: 1fr;
+  }
+
+  #search {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  header {
+    grid-template-columns: 1fr auto;
   }
 
   body {

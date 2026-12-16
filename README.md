@@ -30,6 +30,7 @@ Bitbucket and select only these scopes ([documentation](https://support.atlassia
 - `read:workspace:bitbucket`
 
 The page is in English or Spanish, following your browser. It asks Bitbucket again every 5 minutes while you are looking at it.
+The search box looks in what is on the page: repository, number, title and people.
 
 To have it as an application with its own window, install it: in Chrome, with the icon at the right of the address bar; in Safari,
 with File, Add to Dock.

@@ -18,11 +18,14 @@ const leaveButton = document.getElementById('leave');
 const loginForm = document.getElementById('login');
 const messageElement = document.getElementById('message');
 const overviewElement = document.getElementById('overview');
+const searchInput = document.getElementById('search');
 const sortButton = document.getElementById('sort');
 let client = null;
 let list = null;
 let longestFirst = localStorage.getItem(LONGEST_FIRST_KEY) === 'true';
+let openColumns = new Set();
 let refreshing = null;
+let searched = '';
 let triedAt = 0;
 
 function asleepElement(column, isOpen) {
@@ -66,15 +69,20 @@ function columnElement(column, isOpen) {
   ]);
 }
 
-/** Draw the board again, keeping open the folded groups that were open. */
+/** Draw the board again, keeping open the folded groups that were open. A search opens all of them while it lasts. */
 function draw() {
-  const board = boardOf(list.pullRequests, list.user.id, { longestFirst, now: new Date(), texts: TEXTS });
-  const open = new Set([...boardElement.querySelectorAll('details[open]')].map((details) => details.dataset.column));
+  const search = searchInput.value.trim();
+  const board = boardOf(list.pullRequests, list.user.id, { longestFirst, now: new Date(), search, texts: TEXTS });
 
+  if (searched === '') {
+    openColumns = new Set([...boardElement.querySelectorAll('details[open]')].map((details) => details.dataset.column));
+  }
+  searched = search;
   sortButton.textContent = `${TEXTS.waitingTime} ${longestFirst ? '↓' : '↑'}`;
-  boardElement.replaceChildren(...board.map((column) => columnElement(column, open.has(column.id))));
+  boardElement.replaceChildren(...board.map((column) => columnElement(column, search !== '' || openColumns.has(column.id))));
   loginForm.hidden = true;
   overviewElement.hidden = false;
+  searchInput.hidden = false;
   sortButton.hidden = false;
 }
 
@@ -158,6 +166,8 @@ function showLogin() {
   leaveButton.hidden = true;
   loginForm.hidden = false;
   overviewElement.hidden = true;
+  searchInput.hidden = true;
+  searchInput.value = '';
   say('');
   sortButton.hidden = true;
 }
@@ -198,6 +208,8 @@ loginForm.addEventListener('submit', (event) => {
   start(credentials);
 });
 
+searchInput.addEventListener('input', draw);
+
 sortButton.addEventListener('click', () => {
   longestFirst = !longestFirst;
   localStorage.setItem(LONGEST_FIRST_KEY, String(longestFirst));
@@ -205,6 +217,8 @@ sortButton.addEventListener('click', () => {
 });
 
 document.documentElement.lang = TEXTS.language;
+searchInput.ariaLabel = TEXTS.search;
+searchInput.placeholder = TEXTS.search;
 for (const target of document.querySelectorAll('[data-text]')) {
   target.textContent = TEXTS.page[target.dataset.text];
 }

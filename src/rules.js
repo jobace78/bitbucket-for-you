@@ -15,10 +15,11 @@ const MONTHS_PER_YEAR = 12;
 const OVERDUE_DAYS = 7;
 
 /** The four columns with their cards. Cards that nobody has moved for a long time go apart, in asleep. */
-export function boardOf(pullRequests, userId, { longestFirst = false, now, texts }) {
+export function boardOf(pullRequests, userId, { longestFirst = false, now, search = '', texts }) {
   const direction = longestFirst ? 1 : -1;
   const cards = pullRequests
     .map((pullRequest) => cardOf(pullRequest, userId, { now, texts }))
+    .filter((card) => matches(card, search))
     .sort((a, b) => direction * (Date.parse(a.since) - Date.parse(b.since)));
 
   return COLUMN_IDS.map((id) => {
@@ -111,6 +112,14 @@ function latest(dates) {
   return dates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
 }
 
+/** Whether every word of the search is in what the card shows of its pull request and its people. */
+function matches(card, search) {
+  const { author, id, repository, title } = card.pullRequest;
+  const text = plain([`${repository} #${id}`, title, author.name, ...card.chips.map(({ name }) => name)].join(' '));
+
+  return plain(search).split(/\s+/).every((word) => text.includes(word));
+}
+
 function namesOf(people) {
   return people.map((person) => person.name);
 }
@@ -131,6 +140,11 @@ function ownTurnOf(turn, reviews, texts) {
   }
 
   return null;
+}
+
+/** Without capitals nor accents. */
+function plain(text) {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }
 
 /** What the user has to look at again as a reviewer, or null if it is not their turn. */

@@ -212,6 +212,30 @@ test('board: four columns, sorted by waiting time, asleep apart but counted', ()
   assert.deepEqual([ids(shortest[0].cards), ids(shortest[0].asleep)], [[1, 3, 2], [5, 4]]);
 });
 
+test('search: by repository, number, title and people, without accents or capitals, and every word has to be there', () => {
+  const pullRequests = [
+    { ...pullRequest({ id: 12 }), title: 'fix: renovar la página' },
+    { ...pullRequest({ author: BEN, id: 7 }), repository: 'mobile-app', title: 'feat: maps' },
+  ];
+  const found = (search) => {
+    const [{ asleep, cards, count }] = boardOf(pullRequests, ME.id, { ...OPTIONS, search });
+    const ids = [...cards, ...asleep].map((card) => card.pullRequest.id).sort();
+
+    assert.equal(count, ids.length);
+
+    return ids.join(' ');
+  };
+
+  assert.equal(found(' '), '12 7');
+  assert.equal(found('#12'), '12');
+  assert.equal(found('mobile'), '7');
+  assert.equal(found('PAGINA'), '12');
+  assert.equal(found('olga'), '12');
+  assert.equal(found('anä'), '12 7');
+  assert.equal(found('ana maps'), '7');
+  assert.equal(found('ana nothing'), '');
+});
+
 test('waiting time', () => {
   const hours = [0, 59 / 60, 1, 23.9, 24, 29 * 24, 30 * 24, 61 * 24, 360 * 24, 370 * 24, 400 * 24];
   const texts = hours.map((count) => waitingText(timeAt(count), NOW));
