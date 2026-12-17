@@ -164,13 +164,11 @@ function reviewerTurnOf(pullRequest, review, texts) {
 
 /**
  * Where the conversation with one reviewer stands. openSince is their oldest ask without an answer; answeredOn is the
- * answer to their last ask, only when none is open.
+ * answer to their last ask, only when none is open, or the push that reset their approval.
  */
 function reviewOf(pullRequest, reviewer) {
   const events = [...pullRequest.events].sort((a, b) => Date.parse(a.on) - Date.parse(b.on));
-  const approvedOn = reviewer.state === REVIEWER_STATE.APPROVED
-    ? events.findLast((event) => event.by === reviewer.id && event.kind === EVENT.APPROVAL)?.on
-    : undefined;
+  const approvedOn = events.findLast((event) => event.by === reviewer.id && event.kind === EVENT.APPROVAL)?.on;
   const isAfter = (event, on) => Date.parse(event.on) > Date.parse(on);
   // Pushes of other people count, they help the author; those of the reviewer do not answer the reviewer.
   const isPush = (event) => event.kind === EVENT.COMMIT && event.by !== reviewer.id;
@@ -183,15 +181,19 @@ function reviewOf(pullRequest, reviewer) {
   const answerTo = (ask) => events.find((event) => isAnswer(event) && isAfter(event, ask.on));
   const lastAsk = asks.at(-1);
   const openAsk = asks.find((ask) => !answerTo(ask));
+  // Some repositories reset the approvals at every push, also when it only merges the destination branch.
+  const resetOn = approvedOn && !lastAsk && reviewer.state !== REVIEWER_STATE.APPROVED
+    ? events.find((event) => [EVENT.COMMIT, EVENT.MERGE].includes(event.kind) && isAfter(event, approvedOn))?.on
+    : undefined;
   const talked = events.some((event) => event.by === reviewer.id && [EVENT.COMMENT, EVENT.REPLY].includes(event.kind));
 
   return {
-    answeredOn: lastAsk && !openAsk ? answerTo(lastAsk).on : undefined,
+    answeredOn: lastAsk && !openAsk ? answerTo(lastAsk).on : resetOn,
     approvedOn,
     comments: asks.filter((ask) => ask.kind === EVENT.COMMENT).length,
     id: reviewer.id,
     name: reviewer.name,
-    newCommits: Boolean(lastAsk) && events.some((event) => isPush(event) && isAfter(event, lastAsk.on)),
+    newCommits: Boolean(resetOn) || (Boolean(lastAsk) && events.some((event) => isPush(event) && isAfter(event, lastAsk.on))),
     openSince: openAsk?.on,
     status: statusOf(reviewer.state, talked),
   };

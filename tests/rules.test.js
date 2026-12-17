@@ -85,6 +85,34 @@ test('an approval closes the previous asks of that reviewer', () => {
   assert.equal(read({ events, states: { ana: 'approved' } }).column, 'merge');
 });
 
+test('an approval that a push has reset: waits for that reviewer since the push, also if it only merges', () => {
+  for (const kind of ['commit', 'merge']) {
+    const events = [event(ANA, 'approval', 50), event(OWNER, kind, 30), event(OWNER, 'commit', 20)];
+
+    assert.deepEqual(read({ events }), {
+      column: 'again', label: false, since: timeAt(30), state: 'Esperando a que Ana Ruiz lo revise otra vez', waitsForUser: false,
+    });
+  }
+});
+
+test('a push has reset the approval of the user: waits for the user', () => {
+  const events = [event(ME, 'approval', 50), event(OWNER, 'merge', 30)];
+
+  assert.deepEqual(read({ events }), {
+    column: 'again', label: true, since: timeAt(30), state: 'Olga Prat ha subido cambios tras tu revisión', waitsForUser: true,
+  });
+});
+
+test('a reset approval does not open again the asks that it closed', () => {
+  const events = [event(ANA, 'comment', 60), event(ANA, 'approval', 50), event(OWNER, 'merge', 30)];
+
+  assert.equal(read({ events }).column, 'again');
+});
+
+test('an approval withdrawn without a push leaves the pull request waiting for a review', () => {
+  assert.equal(read({ events: [event(ANA, 'approval', 50)] }).column, 'review');
+});
+
 test('a reply of a reviewer does not give the turn back to the author', () => {
   const events = [event(ANA, 'comment', 50), event(OWNER, 'reply', 40), event(ANA, 'reply', 30)];
 
