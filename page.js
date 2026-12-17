@@ -20,6 +20,7 @@ const messageElement = document.getElementById('message');
 const overviewElement = document.getElementById('overview');
 const searchInput = document.getElementById('search');
 const sortButton = document.getElementById('sort');
+const titleElement = document.querySelector('h1');
 let client = null;
 let list = null;
 let longestFirst = localStorage.getItem(LONGEST_FIRST_KEY) === 'true';
@@ -111,6 +112,7 @@ async function refresh() {
     return;
   }
   refreshing = asked;
+  titleElement.className = 'refreshing';
   triedAt = Date.now();
   if (!list) {
     say(TEXTS.loading);
@@ -132,6 +134,7 @@ async function refresh() {
   } finally {
     if (refreshing === asked) {
       refreshing = null;
+      titleElement.className = '';
     }
   }
 }
@@ -170,6 +173,7 @@ function showLogin() {
   searchInput.value = '';
   say('');
   sortButton.hidden = true;
+  titleElement.className = '';
 }
 
 function start(credentials) {
